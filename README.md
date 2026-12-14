@@ -21,7 +21,7 @@ STOMP versions 1.0, 1.1 and 1.2 are supported.
 connect(Connection) :-
     stomp_connection('127.0.0.1':32772,
                      '/',
-                     _{'heart-beat': '5000,5000',
+                     #{'heart-beat': '5000,5000',
                        login: guest,
                        passcode: guest
                       },
@@ -42,7 +42,7 @@ on_frame(heartbeat_timeout, Connection, _Header, _Body) :-
 % Sending messages
 
     ...
-    stomp_send_json(Connection, '/queue/test', _{hello: "World"}).
+    stomp_send_json(Connection, '/queue/test', #{hello: "World"}).
 ```
 
 For more examples, please check source code under `examples` directory.

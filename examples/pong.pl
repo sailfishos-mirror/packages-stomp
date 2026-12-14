@@ -33,7 +33,7 @@ main(_) :-
 connect(Connection) :-
     stomp_connection('127.0.0.1':32772,
                      '/',
-                     _{'heart-beat': '5000,5000',
+                     #{'heart-beat': '5000,5000',
                        login: guest,
                        passcode: guest
                       },
@@ -52,7 +52,7 @@ on_frame(heartbeat_timeout, _Connection, _Header, _Body) :-
     debug(pong(connection), 'heartbeat timeout', []).
 on_frame(heartbeat, _Connection, _Header, _Body) :-
     debug(pong(heartbeat), 'heartbeat', []).
-on_frame(message, Connection, _Header, _{pong:Count}) :-
+on_frame(message, Connection, _Header, #{pong:Count}) :-
     debug(pong, 'Got ~D', [Count]),
     stomp_send_json(Connection, '/queue/ping', _{}, _{ping:Count}).
 

@@ -28,7 +28,7 @@ X = 'a09b8dea-de39-11eb-8887-cbf5d67759f6'.
 connect(Connection) :-
     stomp_connection('127.0.0.1':32772,
                      '/',
-                     _{'heart-beat': '5000,5000',
+                     #{'heart-beat': '5000,5000',
                        login: guest,
                        passcode: guest
                       },

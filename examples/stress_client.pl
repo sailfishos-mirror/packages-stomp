@@ -177,7 +177,7 @@ wait_receive(Id) :-
 connect(Connection) :-
     stomp_connection('127.0.0.1':32772,
                      '/',
-                     _{'heart-beat': '5000,5000',
+                     #{'heart-beat': '5000,5000',
                        login: guest,
                        passcode: guest
                       },
@@ -191,7 +191,7 @@ connect(Connection) :-
 on_frame(connected, Connection, _Header, _Body) :-
     debug(pong(connection), 'Extablised connection', []),
     stomp_subscribe(Connection, '/queue/stress.replies', 0,
-                    _{ack: 'client-individual'}).
+                    #{ack: 'client-individual'}).
 on_frame(disconnected, _Connection, _Header, _Body) :-
     debug(pong(connection), 'Lost connection', []).
 on_frame(heartbeat_timeout, _Connection, _Header, _Body) :-
@@ -200,7 +200,7 @@ on_frame(heartbeat, _Connection, _Header, _Body) :-
     debug(pong(heartbeat), 'heartbeat', []).
 on_frame(error, _Connection, Header, Body) :-
     print_message(error, stomp_error(Header, Body)).
-on_frame(message, Connection, Header, _{sender:Id, content:Content}) :-
+on_frame(message, Connection, Header, #{sender:Id, content:Content}) :-
     get_time(Now),
     received(Id, Content, Now),
     stomp_ack(Connection, Header).

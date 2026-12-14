@@ -57,7 +57,7 @@ main(_) :-
 connect(Connection) :-
     stomp_connection('127.0.0.1':32772,
                      '/',
-                     _{'heart-beat': '5000,5000',
+                     #{'heart-beat': '5000,5000',
                        login: guest,
                        passcode: guest
                       },
@@ -69,7 +69,7 @@ connect(Connection) :-
 on_frame(connected, Connection, _Header, _Body) :-
     debug(pong(connection), 'Establised connection', []),
     stomp_subscribe(Connection, '/queue/stress.requests', 0,
-                    _{ack:'client-individual'}).
+                    #{ack:'client-individual'}).
 on_frame(disconnected, _Connection, _Header, _Body) :-
     debug(pong(connection), 'Lost connection', []).
 on_frame(heartbeat_timeout, _Connection, _Header, _Body) :-

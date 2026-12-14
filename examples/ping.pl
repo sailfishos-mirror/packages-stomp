@@ -41,7 +41,7 @@ main(Argv) :-
 connect(Connection) :-
     stomp_connection('127.0.0.1':32772,
                      '/',
-                     _{'heart-beat': '5000,5000',
+                     #{'heart-beat': '5000,5000',
                        login: guest,
                        passcode: guest
                       },
@@ -50,7 +50,7 @@ connect(Connection) :-
 
 on_frame(connected, Connection, _Header, _Body) :-
     stomp_subscribe(Connection, '/queue/ping', 0, _{}).
-on_frame(message, Connection, _Header, _{ping:Count}) :-
+on_frame(message, Connection, _Header, #{ping:Count}) :-
     debug(ping, 'Got ~D', [Count]),
     (   Count == 0
     ->  thread_send_message(main, done)

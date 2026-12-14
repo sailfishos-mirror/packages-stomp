@@ -226,7 +226,7 @@ stomp_connection(Address, Host, Headers, Callback, Connection, Options) :-
     retractall(connection_property(Connection, _, _)),
     update_connection_mapping(
         Connection,
-        _{ address: Address,
+        #{ address: Address,
            callback: Callback,
            host: Host,
            headers: Headers,
@@ -337,7 +337,7 @@ stomp_setup_guarded(Connection, true, Options) :-
     thread_create(receive(Connection, Stream), ReceiverThreadId, [alias(Alias)]),
     debug(stomp(connection), 'Handling input on thread ~p', [ReceiverThreadId]),
     update_connection_mapping(Connection,
-                              _{ receiver_thread_id: ReceiverThreadId,
+                              #{ receiver_thread_id: ReceiverThreadId,
                                  stream:Stream
                                }).
 
@@ -517,7 +517,7 @@ connect_handshake(Connection) :-
     update_connection_property(Connection, waiting_thread, Self),
     send_frame(Connection,
                connect,
-               Headers.put(_{ 'accept-version':'1.0,1.1,1.2',
+               Headers.put(#{ 'accept-version':'1.0,1.1,1.2',
                               host:Host
                             })),
     (   thread_get_message(Self, stomp(connected(Connection, Status)),
@@ -596,7 +596,7 @@ stomp_send_json(Connection, Destination, Headers, JSON) :-
                      width(0)           % No layout for speed
                    ]),
     send_frame(Connection, send,
-               Headers1.put(_{ destination:Destination,
+               Headers1.put(#{ destination:Destination,
                                'content-type':'application/json'
                              }),
                Body).
@@ -609,7 +609,7 @@ stomp_send_json(Connection, Destination, Headers, JSON) :-
 
 stomp_subscribe(Connection, Destination, Id, Headers) :-
     send_frame(Connection, subscribe,
-               Headers.put(_{destination:Destination, id:Id})).
+               Headers.put(#{destination:Destination, id:Id})).
 
 %!  stomp_unsubscribe(+Connection, +Id) is det.
 %
@@ -618,7 +618,7 @@ stomp_subscribe(Connection, Destination, Id, Headers) :-
 %   @see http://stomp.github.io/stomp-specification-1.2.html#UNSUBSCRIBE
 
 stomp_unsubscribe(Connection, Id) :-
-    send_frame(Connection, unsubscribe, _{id:Id}).
+    send_frame(Connection, unsubscribe, #{id:Id}).
 
 %!  stomp_ack(+Connection, +MessageId, +Headers) is det.
 %
@@ -656,8 +656,8 @@ stomp_nack(Connection, Header) :-
 
 stomp_ack_nack(Connection, Type, Header) :-
     (   Id = Header.get(ack)
-    ->  send_frame(Connection, Type, _{id: Id})
-    ;   Pass = _{'message-id':_, subscription:_},
+    ->  send_frame(Connection, Type, #{id: Id})
+    ;   Pass = #{'message-id':_, subscription:_},
         Pass :< Header
     ->  send_frame(Connection, Type, Pass)
     ).
@@ -669,7 +669,7 @@ stomp_ack_nack(Connection, Type, Header) :-
 %   @see http://stomp.github.io/stomp-specification-1.2.html#BEGIN
 
 stomp_begin(Connection, Transaction) :-
-    send_frame(Connection, begin, _{transaction:Transaction}).
+    send_frame(Connection, begin, #{transaction:Transaction}).
 
 %!  stomp_commit(+Connection, +Transaction) is det.
 %
@@ -678,7 +678,7 @@ stomp_begin(Connection, Transaction) :-
 %   @see http://stomp.github.io/stomp-specification-1.2.html#COMMIT
 
 stomp_commit(Connection, Transaction) :-
-    send_frame(Connection, commit, _{transaction:Transaction}).
+    send_frame(Connection, commit, #{transaction:Transaction}).
 
 %!  stomp_abort(+Connection, +Transaction) is det.
 %
@@ -687,7 +687,7 @@ stomp_commit(Connection, Transaction) :-
 %   @see http://stomp.github.io/stomp-specification-1.2.html#ABORT
 
 stomp_abort(Connection, Transaction) :-
-    send_frame(Connection, abort, _{transaction:Transaction}).
+    send_frame(Connection, abort, #{transaction:Transaction}).
 
 %!  stomp_transaction(+Connection, :Goal) is semidet.
 %
@@ -1144,12 +1144,12 @@ process_frame(Connection, Frame) :-
     update_connection_property(Connection, received_heartbeat, Now),
     notify(Connection, heartbeat, _{}, "").
 process_frame(Connection, Frame) :-
-    _{cmd:FrameType, headers:Headers, body:Body} :< Frame,
+    #{cmd:FrameType, headers:Headers, body:Body} :< Frame,
     !,
     process_connect(FrameType, Connection, Frame),
     notify(Connection, FrameType, Headers, Body).
 process_frame(Connection, Frame) :-
-    _{cmd:FrameType, headers:Headers} :< Frame,
+    #{cmd:FrameType, headers:Headers} :< Frame,
     process_connect(FrameType, Connection, Frame),
     notify(Connection, FrameType, Headers).
 
@@ -1197,7 +1197,7 @@ start_heartbeat(Connection, CHB, SHB) :-
                                  SleepTime, Now, Now),
                   HeartbeatThreadId, [alias(Alias)]),
     update_connection_mapping(Connection,
-                              _{ heartbeat_thread_id:HeartbeatThreadId,
+                              #{ heartbeat_thread_id:HeartbeatThreadId,
                                  received_heartbeat:Now
                                }).
 start_heartbeat(_, _, _).
